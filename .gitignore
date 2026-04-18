@@ -1,0 +1,14 @@
+# Django
+backend/db.sqlite3
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.env
+ 
+# React
+frontend/node_modules/
+frontend/build/
+frontend/.env.local
+ 
+# OS
+.DS_Store
