@@ -1,12 +1,8 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
  
 const API = 'http://127.0.0.1:8000/api/activities/';
- 
 const CATEGORIES = ['Academic', 'Technical', 'Cultural', 'Sports'];
- 
 const today = () => new Date().toISOString().split('T')[0];
- 
-// ── Utilities ──────────────────────────────────────────────────────────────
  
 function formatDate(iso) {
   const [y, m, d] = iso.split('-');
@@ -24,8 +20,6 @@ function useDebounce(value, delay = 300) {
   return debounced;
 }
  
-// ── Toast ──────────────────────────────────────────────────────────────────
- 
 function Toast({ message, onDone }) {
   useEffect(() => {
     const id = setTimeout(onDone, 3000);
@@ -33,8 +27,6 @@ function Toast({ message, onDone }) {
   }, [onDone]);
   return <div className="toast">{message}</div>;
 }
- 
-// ── Activity Form ──────────────────────────────────────────────────────────
  
 function ActivityForm({ onCreated }) {
   const [form, setForm] = useState({ name: '', category: '', date: today() });
@@ -60,7 +52,6 @@ function ActivityForm({ onCreated }) {
     e.preventDefault();
     const e2 = validate();
     if (Object.keys(e2).length) { setErrors(e2); return; }
- 
     setSubmitting(true);
     try {
       const res = await fetch(API, {
@@ -70,8 +61,7 @@ function ActivityForm({ onCreated }) {
       });
       if (!res.ok) {
         const data = await res.json();
-        const msg = Object.values(data).flat().join(' ');
-        setApiError(msg || 'Something went wrong. Please try again.');
+        setApiError(Object.values(data).flat().join(' ') || 'Something went wrong.');
         return;
       }
       const activity = await res.json();
@@ -90,7 +80,7 @@ function ActivityForm({ onCreated }) {
       {apiError && <div className="error-banner">{apiError}</div>}
       <form onSubmit={handleSubmit} noValidate>
         <div className="form-grid">
-          <div className="field span-2">
+          <div className="field">
             <label htmlFor="name">Activity Name</label>
             <input
               id="name"
@@ -133,26 +123,21 @@ function ActivityForm({ onCreated }) {
             {errors.date && <span className="error-msg">{errors.date}</span>}
           </div>
  
-          <div className="span-2" style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
-            <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Saving…' : '+ Log Activity'}
-            </button>
-          </div>
+          <button className="btn btn-primary" type="submit" disabled={submitting}>
+            {submitting ? 'Saving…' : '+ Log Activity'}
+          </button>
         </div>
       </form>
     </div>
   );
 }
  
-// ── Filters ────────────────────────────────────────────────────────────────
- 
 function Filters({ filters, onChange, onClear }) {
   const hasFilter = filters.search || filters.category || filters.dateFrom || filters.dateTo;
- 
   return (
     <div className="filters">
       <div className="search-wrap">
-        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8"/><path strokeLinecap="round" d="M21 21l-4.35-4.35"/>
         </svg>
         <input
@@ -163,45 +148,40 @@ function Filters({ filters, onChange, onClear }) {
           onChange={(e) => onChange('search', e.target.value)}
         />
       </div>
- 
-      <select
-        className="filter-select"
-        value={filters.category}
-        onChange={(e) => onChange('category', e.target.value)}
-      >
-        <option value="">All categories</option>
-        {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
-      </select>
- 
-      <div className="date-filter-wrap">
-        <input
-          className="date-input"
-          type="date"
-          value={filters.dateFrom}
-          max={filters.dateTo || today()}
-          onChange={(e) => onChange('dateFrom', e.target.value)}
-          title="From date"
-        />
-        <span>→</span>
-        <input
-          className="date-input"
-          type="date"
-          value={filters.dateTo}
-          min={filters.dateFrom}
-          max={today()}
-          onChange={(e) => onChange('dateTo', e.target.value)}
-          title="To date"
-        />
+      <div className="filter-row">
+        <select
+          className="filter-select"
+          value={filters.category}
+          onChange={(e) => onChange('category', e.target.value)}
+        >
+          <option value="">All categories</option>
+          {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+        <div className="date-filter-wrap">
+          <input
+            className="date-input"
+            type="date"
+            value={filters.dateFrom}
+            max={filters.dateTo || today()}
+            onChange={(e) => onChange('dateFrom', e.target.value)}
+            title="From date"
+          />
+          <span>→</span>
+          <input
+            className="date-input"
+            type="date"
+            value={filters.dateTo}
+            min={filters.dateFrom}
+            max={today()}
+            onChange={(e) => onChange('dateTo', e.target.value)}
+            title="To date"
+          />
+        </div>
+        {hasFilter && <button className="btn-clear" onClick={onClear}>Clear</button>}
       </div>
- 
-      {hasFilter && (
-        <button className="btn-clear" onClick={onClear}>Clear</button>
-      )}
     </div>
   );
 }
- 
-// ── Activity Item ──────────────────────────────────────────────────────────
  
 function ActivityItem({ activity, onDelete }) {
   return (
@@ -212,13 +192,8 @@ function ActivityItem({ activity, onDelete }) {
         <div className="activity-meta">{formatDate(activity.date)}</div>
       </div>
       <span className={`category-badge badge-${activity.category}`}>{activity.category}</span>
-      <button
-        className="btn-delete"
-        onClick={() => onDelete(activity.id)}
-        title="Delete activity"
-        aria-label="Delete activity"
-      >
-        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+      <button className="btn-delete" onClick={() => onDelete(activity.id)} title="Delete" aria-label="Delete">
+        <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
           <path strokeLinecap="round" d="M18 6L6 18M6 6l12 12"/>
         </svg>
       </button>
@@ -226,37 +201,40 @@ function ActivityItem({ activity, onDelete }) {
   );
 }
  
-// ── Activity Feed ──────────────────────────────────────────────────────────
- 
-function ActivityFeed({ activities, loading, onDelete }) {
-  if (loading) {
-    return (
-      <div className="empty-state">
-        <div className="empty-icon">⏳</div>
-        <p>Loading activities…</p>
-      </div>
-    );
-  }
- 
-  if (activities.length === 0) {
-    return (
-      <div className="empty-state">
-        <div className="empty-icon">🌱</div>
-        <p>No activities found.<br />Log your first one above.</p>
-      </div>
-    );
-  }
- 
+function ActivityFeed({ activities, loading, onDelete, filters, onChange, onClear, fetchError }) {
   return (
-    <div className="activity-list">
-      {activities.map((a) => (
-        <ActivityItem key={a.id} activity={a} onDelete={onDelete} />
-      ))}
+    <div className="feed-card">
+      <div className="section-label">Activity Feed</div>
+      <Filters filters={filters} onChange={onChange} onClear={onClear} />
+      {fetchError && <div className="error-banner">{fetchError}</div>}
+      <div className="feed-header">
+        <span />
+        {!loading && (
+          <span className="feed-count">
+            {activities.length} {activities.length === 1 ? 'activity' : 'activities'}
+          </span>
+        )}
+      </div>
+      {loading ? (
+        <div className="empty-state">
+          <div className="empty-icon">⏳</div>
+          <p>Loading activities…</p>
+        </div>
+      ) : activities.length === 0 ? (
+        <div className="empty-state">
+          <div className="empty-icon">🌱</div>
+          <p>No activities found.<br />Log your first one on the left.</p>
+        </div>
+      ) : (
+        <div className="activity-list">
+          {activities.map((a) => (
+            <ActivityItem key={a.id} activity={a} onDelete={onDelete} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
- 
-// ── App ────────────────────────────────────────────────────────────────────
  
 export default function App() {
   const [activities, setActivities] = useState([]);
@@ -265,9 +243,7 @@ export default function App() {
   const [toasts, setToasts] = useState([]);
   const toastId = useRef(0);
  
-  const [filters, setFilters] = useState({
-    search: '', category: '', dateFrom: '', dateTo: '',
-  });
+  const [filters, setFilters] = useState({ search: '', category: '', dateFrom: '', dateTo: '' });
   const debouncedSearch = useDebounce(filters.search);
  
   const pushToast = useCallback((msg) => {
@@ -279,7 +255,6 @@ export default function App() {
     setToasts((t) => t.filter((x) => x.id !== id));
   }, []);
  
-  // Fetch activities whenever filters change
   useEffect(() => {
     const params = new URLSearchParams();
     if (debouncedSearch) params.set('search', debouncedSearch);
@@ -289,7 +264,6 @@ export default function App() {
  
     setLoading(true);
     setFetchError('');
- 
     fetch(`${API}?${params}`)
       .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
       .then(setActivities)
@@ -324,45 +298,25 @@ export default function App() {
  
   return (
     <div className="app">
-      {/* Header */}
       <header className="header">
         <div className="header-eyebrow">Studor</div>
         <h1>PathCredit <em>Logger</em></h1>
         <p className="header-sub">Track every milestone. Every credit counts.</p>
       </header>
  
-      {/* Log form */}
-      <ActivityForm onCreated={handleCreated} />
- 
-      <hr className="divider" />
- 
-      {/* Feed */}
-      <div className="section-label">Activity Feed</div>
- 
-      <Filters
-        filters={filters}
-        onChange={handleFilterChange}
-        onClear={clearFilters}
-      />
- 
-      {fetchError && <div className="error-banner">{fetchError}</div>}
- 
-      <div className="feed-header">
-        <span />
-        {!loading && (
-          <span className="feed-count">
-            {activities.length} {activities.length === 1 ? 'activity' : 'activities'}
-          </span>
-        )}
+      <div className="columns">
+        <ActivityForm onCreated={handleCreated} />
+        <ActivityFeed
+          activities={activities}
+          loading={loading}
+          onDelete={handleDelete}
+          filters={filters}
+          onChange={handleFilterChange}
+          onClear={clearFilters}
+          fetchError={fetchError}
+        />
       </div>
  
-      <ActivityFeed
-        activities={activities}
-        loading={loading}
-        onDelete={handleDelete}
-      />
- 
-      {/* Toasts */}
       <div className="toast-wrap">
         {toasts.map(({ id, msg }) => (
           <Toast key={id} message={msg} onDone={() => removeToast(id)} />
